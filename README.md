@@ -51,6 +51,8 @@ The server only speaks plain HTTP on your LAN. To use it from elsewhere, connect
    Do not use `tailscale funnel`, which makes it public. Certificate names are published in a public log, so avoid sensitive machine names.
 3. Pair through the tailnet: open `https://<machine>.<tailnet>.ts.net/pair` and approve the request on the server machine (the dialog shows your Tailscale address, marked *via tunnel*).
 
+   To skip the approval when you're away from the server, put your Tailscale login on the server's allowed-accounts list (on the server machine: `curl -X PUT -H "Authorization: Bearer <token>" -d '{"accounts":["you@example.com"]}' http://127.0.0.1:8790/api/mobile/accounts`). Requests from those accounts through `tailscale serve` then get the pairing page straight away, and every other Tailscale account is refused. With an empty list, the server keeps asking.
+
 </details>
 
 <details>
