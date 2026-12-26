@@ -539,10 +539,10 @@ ${MENUBAR_NOTE}
 
 ${APP_NOTE}
 
-  Pairing (do this once each for Vision Pro and the macOS App): open the page below and
-  tap "Open in App" — the server address and token will be passed into the App. Opening
-  it in this Mac's browser launches the macOS App; on Vision Pro, open the same page in
-  its browser, with the address replaced by this Mac's LAN IP:
+  Pairing (do this once for each device): open the page below and tap "Open in App" —
+  the server address and token will be passed into the App. Opening it in this Mac's
+  browser launches the macOS App, and lists the address to open in Safari on iPhone,
+  iPad and Vision Pro (the app on those devices can also find this Mac by itself):
 
       http://127.0.0.1:$PORT/pair
 

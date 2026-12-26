@@ -14,6 +14,8 @@ Three pieces, one line each. Pick the ones for what that machine should do — a
 
 Nothing to clone, no Node or Xcode required. On Vision Pro the app comes from TestFlight.
 
+**[Step-by-step guide: install the server and pair a device →](https://echoulen.github.io/vision-claude-macos/install/)** (English, 繁體中文)
+
 ## First run
 
 1. **Pair.** When a server install finishes it prints a pairing URL — `http://127.0.0.1:8790/pair` on a Mac, `http://<PC's LAN IP>:8790/pair` on Windows. Open it in a browser on the Mac (or Vision Pro, using the server's LAN IP) and click **Open in App**; the address and token are handed over, nothing to type. You can also grab the link any time from the menu bar app (Mac) or the tray app (Windows). Each device pairs once; the app can stay connected to several servers at once.
