@@ -103,6 +103,13 @@ read_configured_port() {
   ' "$CONFIG"
 }
 
+# 路徑與 bundle id 都沒變時，macOS 會繼續用快取的舊 icon：更新時間並重新登記，讓它重讀。
+# 做不到只是圖舊，不影響安裝。
+refresh_icon() {
+  touch "$1" 2>/dev/null || true
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$1" 2>/dev/null || true
+}
+
 # ── macOS App ────────────────────────────────────────────────────────────────
 # 放在 server 之後安裝:App 安裝失敗時 server 仍然可用,而且 App 一啟動就有東西可連。
 #
@@ -189,6 +196,13 @@ install_app() {
     warn "Failed to install App, the previous version has been restored."
     return 1
   }
+  refresh_icon "$APP_PATH"
+  # Dock 自己還有一份 icon，真的換了才重開它（畫面會閃一下）。要在刪掉舊版之前比。
+  local icon="Contents/Resources/AppIcon-macOS.icns"
+  if [ -e "$backup" ] && ! cmp -s "$backup/$icon" "$APP_PATH/$icon"; then
+    killall Dock 2>/dev/null || true
+  fi
+
   # 新版已經就位，收尾的刪除失敗不該讓整個安裝被判定為失敗（舊 bundle 若是 root:wheel
   # 就真的只有 root 刪得掉），所以這裡只警告並給一行可以直接貼的指令。
   rm -rf "$backup" 2>/dev/null \
@@ -239,6 +253,7 @@ install_menubar() {
 
   rm -rf "$MENUBAR_APP_PATH" || { warn "Could not replace ${MENUBAR_APP_PATH}; remove it in Finder and rerun."; return 1; }
   mv "$staging" "$MENUBAR_APP_PATH" || { warn "Failed to install ${MENUBAR_APP_PATH}."; return 1; }
+  refresh_icon "$MENUBAR_APP_PATH"
 
   local x_menubar_app; x_menubar_app="$(xml_escape "$MENUBAR_APP_PATH")"
   mkdir -p "$HOME/Library/LaunchAgents"
