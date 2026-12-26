@@ -515,7 +515,7 @@ Ok "Config: $ConfigPath"
 
 # -- Firewall ----------------------------------------------------------------
 # Before the server starts, so Windows never pops its own "allow access" dialog for it.
-Info 'Opening the firewall for your Mac (administrator approval needed)'
+Info 'Opening the firewall for your devices (administrator approval needed)'
 $firewallScript = (Get-LegacyCleanupScript) + @"
 
 New-NetFirewallRule -DisplayName $(Quote $FirewallRule) -Direction Inbound -Action Allow -Protocol TCP ``
@@ -524,11 +524,11 @@ New-NetFirewallRule -DisplayName $(Quote $FirewallRule) -Direction Inbound -Acti
 if (Invoke-Elevated $firewallScript) {
   Ok "Firewall: TCP $Port open on Private networks"
 } else {
-  Warn "Administrator approval didn't go through: the firewall rule wasn't created (your Mac can't reach this PC yet) and any logon task left by v0.7.0 wasn't removed. Rerun the installer and approve the prompt."
+  Warn "Administrator approval didn't go through: the firewall rule wasn't created (your devices can't reach this PC yet) and any logon task left by v0.7.0 wasn't removed. Rerun the installer and approve the prompt."
 }
 $public = Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object { $_.NetworkCategory -eq 'Public' }
 if ($public) {
-  Warn "Network '$($public[0].Name)' is set to Public, so your Mac can't reach this PC. Switch it to Private in Settings > Network & internet."
+  Warn "Network '$($public[0].Name)' is set to Public, so your devices can't reach this PC. Switch it to Private in Settings > Network & internet."
 }
 
 # -- Start menu shortcut ------------------------------------------------------
@@ -569,7 +569,7 @@ if (-not $listenerPath -or -not $listenerPath.StartsWith($ServerDir, [StringComp
 Ok 'Server is running'
 
 Write-Host ''
-Write-Host 'Pair your Mac: open one of these in a browser on the Mac, then click Yes on this PC:'
+Write-Host 'Pair a device: open one of these in its browser (Safari on iPhone, iPad and Vision Pro), then click Yes on this PC:'
 foreach ($ip in (Get-LanAddresses)) { Write-Host "   http://${ip}:$Port/pair" }
 Write-Host ''
 Write-Host "Logs: $LogFile"

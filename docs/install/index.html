@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安裝 server｜牧星灣 Starherd</title>
+<meta name="description" content="在 Mac 或 Windows 電腦上裝好 server，再和 iPhone、iPad 或 Apple Vision Pro 上的牧星灣配對。Install the Starherd server on your Mac or Windows PC and pair your device.">
+<meta name="theme-color" content="#0a0f15">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  @font-face { font-family: "Chakra Petch"; src: url("ChakraPetch-SemiBold.ttf"); font-weight: 600; font-display: swap; }
+  :root {
+    color-scheme: dark;
+    --sky: #0a0f15; --plate: #111a23; --well: #070b10; --line: #22313f;
+    --ink: #edf4f8; --soft: #a9bac7; --cyan: #8fd8ff; --gold: #ffcf5c; --coral: #ff8a6e;
+    --text: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    --display: "Chakra Petch", var(--text);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--sky); color: var(--ink); font: 17px/1.75 var(--text); }
+  html[lang="en"] body { line-height: 1.6; }
+  html[lang="en"] body [lang|="zh"], html[lang|="zh"] body [lang="en"] { display: none; }
+  html[data-os="mac"] .win, html[data-os="win"] .mac { display: none; }
+  main, header, footer { width: min(100% - 40px, 760px); margin-inline: auto; }
+  a { color: var(--cyan); text-underline-offset: .2em; }
+  a:hover { color: #fff; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, .brand { font-family: var(--display); font-weight: 600; text-wrap: balance; }
+  p, ul { margin: 0 0 14px; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: 600; color: #fff; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; }
+  .brand img { width: 38px; height: 38px; border-radius: 9px; display: block; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+  button:hover { border-color: var(--cyan); }
+  .lang { font-size: 15px; padding: 7px 16px; }
+
+  .intro { padding: 40px 0 8px; }
+  h1 { font-size: clamp(30px, 6.4vw, 46px); line-height: 1.22; margin: 0 0 18px; }
+  .intro p { color: var(--soft); max-width: 36em; }
+  .pair { display: block; width: 100%; height: auto; margin: 26px 0 8px; }
+  .pair text { font: 600 15px var(--text); fill: var(--ink); }
+  .pair .sub { font-weight: 400; font-size: 13px; fill: var(--soft); }
+
+  .here { display: none; border: 1px solid var(--gold); border-radius: 14px; padding: 18px 20px; margin: 22px 0 0; }
+  .here p { color: var(--ink); margin-bottom: 12px; }
+  html[data-handheld] .here { display: block; }
+  .here button { padding: 9px 20px; border-color: var(--gold); color: var(--gold); }
+
+  .os { display: none; gap: 6px; padding: 5px; margin: 34px 0 0; border: 1px solid var(--line); border-radius: 999px; width: fit-content; }
+  html[data-os] .os { display: flex; }
+  .os button { border-color: transparent; padding: 8px 24px; color: var(--soft); }
+  .os button[aria-pressed="true"] { background: var(--cyan); color: #06212f; font-weight: 600; }
+
+  .steps { list-style: none; padding: 0; margin: 34px 0 0; }
+  .steps > li { display: grid; grid-template-columns: 52px minmax(0, 1fr); margin: 0; padding-bottom: 40px; position: relative; }
+  .steps > li:not(:last-child)::before { content: ""; position: absolute; left: 17px; top: 44px; bottom: 6px; width: 1px; background: var(--line); }
+  .num { width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--cyan); color: var(--cyan); display: grid; place-items: center; font: 600 17px/1 var(--display); }
+  h2 { font-size: 23px; line-height: 1.4; margin: 1px 0 12px; }
+  h3 { font-size: 17px; margin: 22px 0 6px; color: var(--cyan); }
+  html[data-os] h3 { display: none; }
+
+  .cmd { display: flex; align-items: stretch; background: var(--well); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 14px; overflow: hidden; }
+  .cmd code { flex: 1; min-width: 0; padding: 15px 16px; font: 14.5px/1.6 var(--mono); color: var(--gold); overflow-wrap: anywhere; }
+  .cmd button { flex: none; border: 0; border-left: 1px solid var(--line); border-radius: 0; padding: 0 18px; font-size: 15px; min-width: 84px; }
+  .cmd button:hover { background: var(--plate); }
+  .cmd button:focus-visible { outline-offset: -3px; }
+  p code, li code { font: .88em var(--mono); color: var(--gold); overflow-wrap: anywhere; }
+
+  .care { border-left: 3px solid var(--coral); padding: 2px 0 2px 18px; margin: 4px 0 44px; }
+  .care p:last-child { margin: 0; }
+  .more { border-top: 1px solid var(--line); padding-top: 32px; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; padding: 15px 0; font-weight: 600; }
+  summary::marker { color: var(--cyan); }
+  details > div { padding: 0 0 12px 20px; color: var(--soft); }
+  #contact { margin-top: 40px; }
+  footer { color: var(--soft); font-size: 14.5px; padding: 40px 0 56px; }
+  footer p { margin-bottom: 6px; }
+  @media (max-width: 520px) {
+    .pair text { font-size: 24px; }
+    .pair .sub { font-size: 21px; }
+    .steps > li { display: block; }
+    .steps > li::before { display: none; }
+    .num { margin-bottom: 12px; }
+    .cmd { flex-direction: column; }
+    .cmd button { border-left: 0; border-top: 1px solid var(--line); padding: 11px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.png" alt=""><span lang="zh-Hant">牧星灣 Starherd</span><span lang="en">Starherd</span></div>
+  <button class="lang" type="button" id="lang"><span lang="zh-Hant">English</span><span lang="en">繁體中文</span></button>
+</header>
+
+<main>
+  <section class="intro">
+    <h1><span lang="zh-Hant">先在電腦上裝好 server</span><span lang="en">Set up the server on your computer</span></h1>
+    <p lang="zh-Hant">牧星灣在 iPhone、iPad 和 Apple Vision Pro 上。寫程式的 agent 則在你自己的電腦上執行，由一個小小的 server 連接兩邊。在電腦上執行一行指令，再配對一次就好。</p>
+    <p lang="en">Starherd runs on iPhone, iPad and Apple Vision Pro. The coding agents run on your own computer, and a small server connects the two. Run one command on the computer, pair once, and you’re done.</p>
+
+    <svg class="pair" viewBox="0 0 720 156" role="img" aria-label="Your computer and your device, on the same Wi-Fi">
+      <path d="M156 58 C 290 8, 430 8, 564 58" fill="none" stroke="#8fd8ff" stroke-opacity=".5" stroke-dasharray="2 7" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="120" cy="66" r="30" fill="#1b2b39" stroke="#ffcf5c" stroke-width="1.5"/>
+      <path d="M106 55h28v17h-28zM101 78h38" fill="none" stroke="#ffcf5c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="600" cy="66" r="30" fill="#1b2b39" stroke="#8fd8ff" stroke-width="1.5"/>
+      <rect x="591" y="51" width="18" height="30" rx="4" fill="none" stroke="#8fd8ff" stroke-width="2"/>
+      <g text-anchor="middle" lang="zh-Hant">
+        <text x="120" y="123">你的電腦</text><text class="sub" x="120" y="148">server 和 agent</text>
+        <text class="sub" x="360" y="54">同一個 Wi-Fi</text>
+        <text x="600" y="123">你的裝置</text><text class="sub" x="600" y="148">牧星灣 App</text>
+      </g>
+      <g text-anchor="middle" lang="en">
+        <text x="120" y="123">Your computer</text><text class="sub" x="120" y="148">server and agents</text>
+        <text class="sub" x="360" y="54">same Wi-Fi</text>
+        <text x="600" y="123">Your device</text><text class="sub" x="600" y="148">Starherd app</text>
+      </g>
+    </svg>
+
+    <div class="here">
+      <p lang="zh-Hant"><strong>下面的指令要在電腦上執行。</strong>把這一頁傳到你的 Mac 或 Windows 電腦，在那裡打開。</p>
+      <p lang="en"><strong>The command below has to run on a computer.</strong> Send this page to your Mac or Windows PC and open it there.</p>
+      <button type="button" id="share"><span lang="zh-Hant">傳送這一頁</span><span lang="en">Send this page</span></button>
+    </div>
+
+    <div class="os" role="group" aria-label="Mac / Windows">
+      <button type="button" data-pick="mac">Mac</button>
+      <button type="button" data-pick="win">Windows</button>
+    </div>
+  </section>
+
+  <ol class="steps">
+    <li>
+      <div class="num" aria-hidden="true">1</div>
+      <div>
+        <h2><span lang="zh-Hant">確認電腦準備好了</span><span lang="en">Check that the computer is ready</span></h2>
+        <div class="mac">
+          <h3>Mac</h3>
+          <p lang="zh-Hant">需要 macOS 26 以上，Apple 晶片或 Intel 都可以，而且要先裝好 Claude Code 並登入。還沒裝的話，打開「終端機」執行這一行，再輸入 <code>claude</code> 照畫面登入：</p>
+          <p lang="en">You need macOS 26 or later, on Apple silicon or Intel, with Claude Code installed and signed in. If you don’t have it yet, open Terminal and run this, then type <code>claude</code> and follow the sign-in steps:</p>
+          <div class="cmd"><code>curl -fsSL https://claude.ai/install.sh | bash</code></div>
+        </div>
+        <div class="win">
+          <h3>Windows</h3>
+          <p lang="zh-Hant">需要 64 位元的 Windows 11，或 Windows 10 1803 以上。Git 和 Claude Code 沒裝的話，安裝時會一起裝好。</p>
+          <p lang="en">You need 64-bit Windows 11, or Windows 10 version 1803 or later. Git and Claude Code are installed for you if they’re missing.</p>
+          <p lang="zh-Hant">到「設定 → 網路和網際網路」，打開目前連線的內容，把網路設定檔選成<strong>私人</strong>。設成公用的話，你的裝置會連不到這台電腦。</p>
+          <p lang="en">In Settings → Network &amp; internet, open the properties of your current connection and set the network profile to <strong>Private</strong>. On a Public network your device can’t reach this PC.</p>
+        </div>
+      </div>
+    </li>
+
+    <li>
+      <div class="num" aria-hidden="true">2</div>
+      <div>
+        <h2><span lang="zh-Hant">執行安裝指令</span><span lang="en">Run the install command</span></h2>
+        <div class="mac">
+          <h3>Mac</h3>
+          <p lang="zh-Hant">打開「終端機」，貼上這一行，按 Return：</p>
+          <p lang="en">Open Terminal, paste this line and press Return:</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.sh | bash -s -- --server</code></div>
+          <p lang="zh-Hant">看到「The server is ready」就裝好了。選單列會多一個圖示，從那裡可以看狀態、複製配對連結、更新。</p>
+          <p lang="en">It’s done when you see “The server is ready”. A new menu bar icon shows the status, copies the pairing link and installs updates.</p>
+        </div>
+        <div class="win">
+          <h3>Windows</h3>
+          <p lang="zh-Hant">從開始功能表打開 PowerShell（一般視窗就好，不要用系統管理員身分），貼上這一行，按 Enter：</p>
+          <p lang="en">Open PowerShell from the Start menu (a normal window, not as administrator), paste this line and press Enter:</p>
+          <div class="cmd"><code>irm https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.ps1 | iex</code></div>
+          <p lang="zh-Hant">中途 Windows 會問一次是否允許變更，請按「是」：這是為了讓私人網路上的裝置連得進來。裝好後系統匣會多一個圖示。如果 Claude Code 是這次才裝的，再開一個新的終端機輸入 <code>claude</code> 登入。</p>
+          <p lang="en">Windows asks once for permission to make changes. Choose Yes: it lets devices on your private network connect. A new icon appears in the system tray when it’s done. If Claude Code was only just installed, open a new terminal and type <code>claude</code> to sign in.</p>
+        </div>
+      </div>
+    </li>
+
+    <li>
+      <div class="num" aria-hidden="true">3</div>
+      <div>
+        <h2><span lang="zh-Hant">和你的裝置配對</span><span lang="en">Pair your device</span></h2>
+        <p lang="zh-Hant">裝置要和電腦連同一個 Wi-Fi，人也要在電腦旁邊。</p>
+        <p lang="en">Put the device on the same Wi-Fi as the computer, and stay near the computer.</p>
+        <ul lang="zh-Hant">
+          <li>打開牧星灣，選「Connect a computer」，再按「Find my computer」（Vision Pro 上是「FIND IT」）。第一次會詢問能不能尋找區域網路上的裝置，請允許。</li>
+          <li>在找到的電腦旁邊按「Pair」，Safari 會打開那台電腦的配對頁。</li>
+          <li>電腦上會跳出詢問視窗，一分鐘內按<strong class="mac">「Allow」</strong><strong class="win">「是」</strong>。</li>
+          <li>回到裝置，按「Open in App」，再確認一次就連上了。</li>
+        </ul>
+        <ul lang="en">
+          <li>Open Starherd, choose “Connect a computer”, then “Find my computer” (“FIND IT” on Vision Pro). The first time, allow it to find devices on your local network.</li>
+          <li>Tap “Pair” next to your computer. Safari opens that computer’s pairing page.</li>
+          <li>A dialog appears on the computer. Choose <strong class="mac">Allow</strong> <strong class="win">Yes</strong> within a minute.</li>
+          <li>Back on the device, tap “Open in App” and confirm. You’re connected.</li>
+        </ul>
+      </div>
+    </li>
+  </ol>
+
+  <div class="care">
+    <p lang="zh-Hant"><strong>只同意你自己發出的配對。</strong>配對過的裝置可以在這台電腦上執行指令。不是你按的，就選拒絕。</p>
+    <p lang="en"><strong>Approve only pairings you started.</strong> A paired device can run commands on this computer. If it wasn’t you, deny it.</p>
+    <p lang="zh-Hant">也不要把 server 直接開放到網際網路上。在外面要用時，請看下面的 Tailscale。</p>
+    <p lang="en">Don’t expose the server to the public internet either. To use it away from home, see Tailscale below.</p>
+  </div>
+
+  <section class="more">
+    <h2><span lang="zh-Hant">遇到問題，或之後要用到的</span><span lang="en">Troubleshooting and later on</span></h2>
+
+    <details>
+      <summary><span lang="zh-Hant">App 找不到我的電腦</span><span lang="en">The app can’t find my computer</span></summary>
+      <div>
+        <ul lang="zh-Hant">
+          <li>確認兩邊在同一個 Wi-Fi，而且不是訪客網路。有些 VPN 也會擋住，先關掉再試。</li>
+          <li>裝置的「設定 → 隱私權與安全性 → 區域網路」裡，牧星灣要是開啟的。</li>
+          <li class="win">電腦的網路要設成「私人」。安裝時沒有按「是」的話，重新執行一次安裝指令。</li>
+          <li>還是找不到，就在裝置的 Safari 自己輸入 <code>http://電腦的 IP:8790/pair</code>。<span class="mac">在 Mac 上打開 <a href="http://127.0.0.1:8790/pair">127.0.0.1:8790/pair</a>，頁面會列出該輸入的網址。</span><span class="win">安裝完成時，PowerShell 會列出該輸入的網址。</span></li>
+        </ul>
+        <ul lang="en">
+          <li>Check that both are on the same Wi-Fi and that it isn’t a guest network. Some VPNs get in the way too, so turn them off and try again.</li>
+          <li>On the device, Starherd must be on in Settings → Privacy &amp; Security → Local Network.</li>
+          <li class="win">The PC’s network must be set to Private. If you didn’t choose Yes during the install, run the install command again.</li>
+          <li>Still nothing? In Safari on the device, type <code>http://&lt;computer’s IP&gt;:8790/pair</code> yourself. <span class="mac">Open <a href="http://127.0.0.1:8790/pair">127.0.0.1:8790/pair</a> on the Mac to see the exact address.</span><span class="win">PowerShell lists the exact address at the end of the install.</span></li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><span lang="zh-Hant">在外面也要連回電腦</span><span lang="en">Connecting when I’m away</span></summary>
+      <div>
+        <p lang="zh-Hant">用 <a href="https://tailscale.com">Tailscale</a> 把你的裝置連成一個私人網路，免費方案就夠。電腦和裝置都裝好、登入同一個帳號，再到電腦上執行：</p>
+        <p lang="en">Use <a href="https://tailscale.com">Tailscale</a> to put your devices on one private network. The free plan is enough. Install it on the computer and the device, sign in to the same account, then run this on the computer:</p>
+        <div class="cmd"><code>tailscale serve --bg 8790</code></div>
+        <p lang="zh-Hant">趁還在電腦旁邊，用裝置的 Safari 打開 <code>https://電腦名稱.你的-tailnet.ts.net/pair</code> 配對。不要用 <code>tailscale funnel</code>，那會公開到網際網路。</p>
+        <p lang="en">While you’re still near the computer, open <code>https://&lt;computer&gt;.&lt;tailnet&gt;.ts.net/pair</code> in Safari on the device and pair. Don’t use <code>tailscale funnel</code>, which makes the server public.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span lang="zh-Hant">更新 server</span><span lang="en">Updating the server</span></summary>
+      <div>
+        <p lang="zh-Hant">在 App 的設定裡就能更新，也可以從電腦上的 server 圖示更新，或重新執行一次安裝指令。</p>
+        <p lang="en">Update it from the app’s settings, from the server’s icon on the computer, or by running the install command again.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><span lang="zh-Hant">移除 server</span><span lang="en">Removing the server</span></summary>
+      <div>
+        <div class="mac">
+          <h3>Mac</h3>
+          <p lang="zh-Hant">在「終端機」執行。Mac 版 App 也會一起移除：</p>
+          <p lang="en">Run this in Terminal. It removes the Mac app too:</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.sh | bash -s -- --uninstall</code></div>
+          <p lang="zh-Hant">設定和對話資料會留在 <code>~/.vision-claude</code>，不要的話再自己刪掉。</p>
+          <p lang="en">Your settings and session data stay in <code>~/.vision-claude</code>. Delete that folder yourself if you don’t want them.</p>
+        </div>
+        <div class="win">
+          <h3>Windows</h3>
+          <p lang="zh-Hant">在一般的 PowerShell 視窗執行：</p>
+          <p lang="en">Run this in a normal PowerShell window:</p>
+          <div class="cmd"><code>&amp; ([scriptblock]::Create((irm https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.ps1))) -Uninstall</code></div>
+          <p lang="zh-Hant">設定和對話資料會留在 <code>%USERPROFILE%\.vision-claude</code>，不要的話再自己刪掉。</p>
+          <p lang="en">Your settings and session data stay in <code>%USERPROFILE%\.vision-claude</code>. Delete that folder yourself if you don’t want them.</p>
+        </div>
+      </div>
+    </details>
+
+    <h2 id="contact"><span lang="zh-Hant">還是解決不了，或有建議</span><span lang="en">Still stuck, or have a suggestion?</span></h2>
+    <p lang="zh-Hant">到 <a href="https://github.com/echoulen/vision-claude-macos/issues">GitHub Issues</a> 告訴我們。請寫上裝置、電腦的系統，和你做到哪一步。那裡是公開的，不要貼 token、密碼或私人的程式碼。</p>
+    <p lang="en">Tell us on <a href="https://github.com/echoulen/vision-claude-macos/issues">GitHub Issues</a>. Include your device, your computer’s system and the step you got to. Issues are public, so don’t post tokens, passwords or private code.</p>
+  </section>
+</main>
+
+<footer>
+  <p><a href="https://github.com/echoulen/vision-claude-macos/blob/main/PRIVACY.md"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy policy</span></a></p>
+  <p lang="zh-Hant">牧星灣是獨立開發的 App，與 Anthropic 無隸屬關係，也未經其背書。Claude 是 Anthropic 的商標。</p>
+  <p lang="en">Starherd is an independent app. It is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</p>
+</footer>
+
+<script>
+  // 沒有外部程式、不記錄任何東西。沒有 JavaScript 時顯示中文，Mac 與 Windows 的說明都會出現。
+  const root = document.documentElement, ua = navigator.userAgent, params = new URLSearchParams(location.search);
+  const text = (zh, en) => root.lang === "en" ? en : zh;
+
+  function setLang(lang) {
+    root.lang = lang;
+    document.title = text("安裝 server｜牧星灣 Starherd", "Install the server | Starherd");
+    for (const b of document.querySelectorAll(".cmd button")) b.textContent = text("複製", "Copy");
+  }
+  function setOS(os) {
+    root.dataset.os = os;
+    for (const b of document.querySelectorAll("[data-pick]")) b.setAttribute("aria-pressed", b.dataset.pick === os);
+  }
+
+  for (const box of document.querySelectorAll(".cmd")) {
+    const code = box.querySelector("code"), button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-live", "polite");
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = text("已複製", "Copied");
+      } catch {
+        getSelection().selectAllChildren(code);
+        button.textContent = text("已選取", "Selected");
+      }
+      setTimeout(() => { button.textContent = text("複製", "Copy"); }, 1800);
+    };
+    box.append(button);
+  }
+
+  const first = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+  setLang((params.get("lang") || first).toLowerCase().startsWith("zh") ? "zh-Hant" : "en");
+  setOS(params.get("os") === "win" || (!params.has("os") && /Windows/.test(ua)) ? "win" : "mac");
+  // iPad 和 Vision Pro 的 Safari 會自稱 Mac，看有沒有觸控才分得出來。
+  if (/iPhone|iPad|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) root.dataset.handheld = "";
+
+  document.getElementById("lang").onclick = () => setLang(root.lang === "en" ? "zh-Hant" : "en");
+  for (const b of document.querySelectorAll("[data-pick]")) b.onclick = () => setOS(b.dataset.pick);
+  document.getElementById("share").onclick = async (e) => {
+    const url = location.origin + location.pathname, button = e.currentTarget;
+    if (navigator.share) { navigator.share({ url }).catch(() => {}); return; }
+    try { await navigator.clipboard.writeText(url); button.textContent = text("已複製網址", "Link copied"); } catch { button.textContent = url; }
+  };
+</script>
+</body>
+</html>
