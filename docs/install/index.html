@@ -35,7 +35,7 @@
   strong { font-weight: 600; color: #fff; }
 
   header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
-  .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; color: inherit; text-decoration: none; }
   .brand img { width: 38px; height: 38px; border-radius: 9px; display: block; }
   button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
   button:hover { border-color: var(--cyan); }
@@ -76,6 +76,7 @@
   .care { border-left: 3px solid var(--coral); padding: 2px 0 2px 18px; margin: 4px 0 44px; }
   .care p:last-child { margin: 0; }
   .more { border-top: 1px solid var(--line); padding-top: 32px; }
+  #mac-app { padding-bottom: 26px; }
   details { border-bottom: 1px solid var(--line); }
   summary { cursor: pointer; padding: 15px 0; font-weight: 600; }
   summary::marker { color: var(--cyan); }
@@ -96,7 +97,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><img src="icon.png" alt=""><span lang="zh-Hant">牧星灣 Starherd</span><span lang="en">Starherd</span></div>
+  <a class="brand" id="home" href="../"><img src="icon.png" alt=""><span lang="zh-Hant">牧星灣 Starherd</span><span lang="en">Starherd</span></a>
   <button class="lang" type="button" id="lang"><span lang="zh-Hant">English</span><span lang="en">繁體中文</span></button>
 </header>
 
@@ -209,6 +210,15 @@
     <p lang="en">Don’t expose the server to the public internet either. To use it away from home, see Tailscale below.</p>
   </div>
 
+  <section class="more mac" id="mac-app">
+    <h2><span lang="zh-Hant">在 Mac 上也想用 App</span><span lang="en">Use the app on a Mac too</span></h2>
+    <p lang="zh-Hant">需要 macOS 26 以上，可以和 server 裝在同一台，也可以裝在另一台 Mac。打開「終端機」執行：</p>
+    <p lang="en">You need macOS 26 or later. It can be the same Mac as the server or a different one. Run this in Terminal:</p>
+    <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.sh | bash -s -- --app</code></div>
+    <p lang="zh-Hant">裝好後在「應用程式」裡，名稱是 VisionClaude。如果 server 就在這台 Mac 上，用瀏覽器打開 <a href="http://127.0.0.1:8790/pair">127.0.0.1:8790/pair</a>，按「Open in App」就配對好了。</p>
+    <p lang="en">You’ll find it in Applications, under the name VisionClaude. If the server is on this Mac, open <a href="http://127.0.0.1:8790/pair">127.0.0.1:8790/pair</a> in a browser and choose “Open in App” to pair.</p>
+  </section>
+
   <section class="more">
     <h2><span lang="zh-Hant">遇到問題，或之後要用到的</span><span lang="en">Troubleshooting and later on</span></h2>
 
@@ -290,6 +300,7 @@
 
   function setLang(lang) {
     root.lang = lang;
+    document.getElementById("home").href = "../?lang=" + (lang === "en" ? "en" : "zh");
     document.title = text("安裝 server｜牧星灣 Starherd", "Install the server | Starherd");
     for (const b of document.querySelectorAll(".cmd button")) b.textContent = text("複製", "Copy");
   }

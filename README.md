@@ -1,6 +1,10 @@
-# vision-claude
+# Starherd（牧星灣）
 
-Run Claude Code on your Mac or Windows PC, drive it from a native Mac app or from Vision Pro.
+Tend the coding agents on your Mac or Windows PC from iPhone, iPad, Apple Vision Pro or a Mac.
+
+**[Website →](https://echoulen.github.io/vision-claude-macos/)** (English, 繁體中文)
+
+Starherd was called vision-claude before, and the commands, folders and the Mac app (VisionClaude) still use that name.
 
 ## Install
 
@@ -9,10 +13,10 @@ Three pieces, one line each. Pick the ones for what that machine should do — a
 | Role | Command |
 |---|---|
 | Mac server + menu bar app | `curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.sh \| bash -s -- --server` |
-| Mac / Vision Pro app | `curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.sh \| bash -s -- --app` |
+| Mac app | `curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.sh \| bash -s -- --app` |
 | Windows server | `irm https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.ps1 \| iex` |
 
-Nothing to clone, no Node or Xcode required. On Vision Pro the app comes from TestFlight.
+Nothing to clone, no Node or Xcode required. The iPhone, iPad and Vision Pro app is coming to the App Store.
 
 **[Step-by-step guide: install the server and pair a device →](https://echoulen.github.io/vision-claude-macos/install/)** (English, 繁體中文)
 
@@ -58,7 +62,7 @@ The server only speaks plain HTTP on your LAN. To use it from elsewhere, connect
 </details>
 
 <details>
-<summary>Using it from your iPhone</summary>
+<summary>Using it from a phone browser, without the app</summary>
 
 After setting up Tailscale above, install Tailscale on your iPhone and, while you're next to your Mac:
 
@@ -72,37 +76,21 @@ You'll get a notification only when an agent is waiting on you.
 
 ## Screenshots
 
-*Design renders from the UI mockup — this is what the app looks like.*
+On Vision Pro, every session is a planet circling a ring.
 
-Every session is one Claude Code conversation bound to a folder, on any server you've paired.
+![Starherd on Vision Pro](images/vision.jpg)
 
-![Session list](images/session-list.png)
+On iPhone and iPad: see who is waiting for you, allow or deny what an agent wants to do, and read the changes.
 
-Chat with tool calls, thinking and streaming output inline.
-
-![Chat](images/chat.png)
-
-Review the diff Claude just wrote without leaving the window.
-
-![Diff](images/diff.png)
-
-Start a session: pick a server, a project folder and a branch or worktree.
-
-![New session](images/new-session.png)
-
-Pair and manage every server — Mac or Windows — from the app's settings.
-
-![Settings · servers](images/settings-servers.png)
-
-On a Mac the server lives in the menu bar — status, pairing link, logs, updates; on Windows the same panel lives in the system tray.
-
-![macOS menu bar](images/macos-menu-bar.png)
-
-**[Full UI design showcase →](https://echoulen.github.io/vision-claude-macos/)**
+<p>
+<img src="images/phone-list.jpg" width="32%" alt="Session list">
+<img src="images/phone-permission.jpg" width="32%" alt="Permission request">
+<img src="images/phone-diff.jpg" width="32%" alt="Diff">
+</p>
 
 ## Updates
 
-The app updates itself from **Settings → App**. Each server updates from the app's **Settings → Servers**, or on that machine from the menu bar app (Mac) or the tray app (Windows). The Vision Pro app updates through TestFlight.
+The app updates itself from **Settings → App**. Each server updates from the app's **Settings → Servers**, or on that machine from the menu bar app (Mac) or the tray app (Windows). The iPhone, iPad and Vision Pro app updates through the App Store.
 
 <details>
 <summary>Requirements and uninstall</summary>
@@ -121,6 +109,6 @@ curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/i
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.ps1))) -Uninstall
 ```
 
-This repo is the public distribution channel — installers and release builds only; the source lives in a private repo. `install.sh`, `install.ps1`, this README and `images/` are mirrored here on each release, so don't edit them here.
+This repo is the public distribution channel — installers and release builds only; the source lives in a private repo. `install.sh`, `install.ps1`, this README, `images/` and the website in `docs/` are mirrored here on each release, so don't edit them here.
 
 </details>

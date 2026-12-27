@@ -1,140 +1,259 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<script src="./support.js"></script>
+<title>牧星灣 Starherd</title>
+<meta name="description" content="隨時看顧你電腦上的 coding agent：誰在跑、誰在等你、誰做完了。Tend the coding agents on your computer from iPhone, iPad, Apple Vision Pro and Mac.">
+<meta name="theme-color" content="#0a0f15">
+<meta property="og:title" content="牧星灣 Starherd">
+<meta property="og:description" content="隨時看顧你的 coding agent。Tend your coding agents.">
+<meta property="og:image" content="https://echoulen.github.io/vision-claude-macos/shots/scene-en-1280.webp">
+<link rel="icon" href="install/icon.png">
+<link rel="apple-touch-icon" href="install/icon.png">
+<script>
+  // 放在最前面，畫面出現之前就選好語言。沒有 JavaScript 時顯示中文。
+  {
+    const asked = new URLSearchParams(location.search).get("lang");
+    const first = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+    document.documentElement.lang = (asked || first).toLowerCase().startsWith("zh") ? "zh-Hant" : "en";
+  }
+</script>
+<style>
+  /* 顏色、字型和 install/index.html 同一套。 */
+  @font-face { font-family: "Chakra Petch"; src: url("install/ChakraPetch-SemiBold.ttf"); font-weight: 600; font-display: swap; }
+  :root {
+    color-scheme: dark;
+    --sky: #0a0f15; --plate: #111a23; --well: #070b10; --line: #22313f;
+    --ink: #edf4f8; --soft: #a9bac7; --cyan: #8fd8ff; --gold: #ffcf5c;
+    --dusk: #425165; /* 首圖天空的顏色：上方的漸層停在這裡，再淡入圖片 */
+    --text: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    --display: "Chakra Petch", var(--text);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--sky); color: var(--ink); font: 17px/1.75 var(--text); }
+  html[lang="en"] body { line-height: 1.6; }
+  html[lang="en"] body [lang|="zh"], html[lang|="zh"] body [lang="en"] { display: none; }
+  .wrap { width: min(100% - 40px, 1080px); margin-inline: auto; }
+  a { color: var(--cyan); text-underline-offset: .2em; }
+  a:hover { color: #fff; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3, .brand { font-family: var(--display); font-weight: 600; text-wrap: balance; }
+  h2 { font-size: clamp(26px, 4vw, 36px); line-height: 1.3; margin: 0 0 14px; }
+  h3 { font-size: 20px; line-height: 1.4; margin: 0 0 6px; }
+  p { margin: 0 0 14px; }
+  img { display: block; max-width: 100%; height: auto; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+  button:hover { border-color: var(--cyan); }
+
+  /* 首圖：文字放在往上延伸的夜空裡，接到月湖的天空。 */
+  .air { background: linear-gradient(var(--sky), var(--dusk)); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; }
+  .brand img { width: 38px; height: 38px; border-radius: 9px; }
+  .lang { font-size: 15px; padding: 7px 16px; border-color: #3a4c5d; }
+  .say { text-align: center; padding: clamp(28px, 6vw, 72px) 0 clamp(24px, 3vw, 40px); }
+  h1 { font-size: clamp(34px, 6.6vw, 68px); line-height: 1.15; margin: 0 0 18px; }
+  .say p { max-width: 34em; margin-inline: auto; color: #d5e0e8; text-wrap: pretty; }
+  .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 26px 0 0; }
+  .go a { text-decoration: none; font-weight: 600; padding: 11px 26px; border-radius: 999px; border: 1px solid var(--gold); color: #fff; }
+  .go a:first-child { background: var(--gold); color: #241a00; }
+  .go a:hover { background: #fff; border-color: #fff; color: #10202c; }
+  .view { position: relative; }
+  .view img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 47% 50%; }
+  .view::before { content: ""; position: absolute; inset: 0 0 auto; height: 30%; background: linear-gradient(var(--dusk), transparent); }
+  .view::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(transparent, var(--sky)); }
+
+  section { padding: clamp(56px, 8vw, 104px) 0 0; }
+  .lead { color: var(--soft); max-width: 38em; }
+  .phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); margin-top: 40px; }
+  .phones img { border-radius: 34px; border: 1px solid var(--line); margin-bottom: 22px; }
+  .phones p, .notes p { color: var(--soft); margin: 0; }
+  .room { border-radius: 20px; margin: 34px 0 30px; width: 100%; }
+  .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 4vw, 52px); }
+
+  .gets { margin: 30px 0 0; border-top: 1px solid var(--line); }
+  .get { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 8px 40px; padding: 28px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
+  .get p { color: var(--soft); }
+  .get p:last-child { margin: 0; }
+  .cmd { display: flex; align-items: stretch; background: var(--well); border: 1px solid var(--line); border-radius: 12px; margin: 0 0 14px; overflow: hidden; }
+  .cmd code { flex: 1; min-width: 0; padding: 15px 16px; font: 14.5px/1.6 var(--mono); color: var(--gold); overflow-wrap: anywhere; }
+  .cmd button { flex: none; border: 0; border-left: 1px solid var(--line); border-radius: 0; padding: 0 18px; font-size: 15px; min-width: 84px; }
+  .cmd button:hover { background: var(--plate); }
+  .cmd button:focus-visible { outline-offset: -3px; }
+
+  footer { color: var(--soft); font-size: 14.5px; padding: clamp(56px, 8vw, 96px) 0 56px; }
+  footer p { margin-bottom: 6px; }
+  footer a { margin-right: 20px; }
+  @media (max-width: 720px) {
+    .view img { aspect-ratio: 1; }
+    .phones, .notes, .get { grid-template-columns: minmax(0, 1fr); }
+    .phones { gap: 48px; }
+    .phones img { max-width: 290px; }
+    .room { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 50%; }
+  }
+  @media (max-width: 520px) {
+    .cmd { flex-direction: column; }
+    .cmd button { border-left: 0; border-top: 1px solid var(--line); padding: 11px; }
+  }
+</style>
 </head>
 <body>
-<x-dc>
-<!-- @template name="00 · Index (Sci-Fi HUD)" description="vision-claude UI 設計稿 — 科幻 HUD 總覽與導覽頁，連結全部 7 個畫面" -->
-<helmet>
-  <meta name="design_doc_mode" content="canvas">
-  <link rel="stylesheet" href="_ds/enesense-design-system-ff36ae9e-c4d3-4cc3-a810-3105bc8d9b7b/tokens/fonts.css">
-  <link rel="stylesheet" href="_ds/enesense-design-system-ff36ae9e-c4d3-4cc3-a810-3105bc8d9b7b/tokens/colors.css">
-  <link rel="stylesheet" href="_ds/enesense-design-system-ff36ae9e-c4d3-4cc3-a810-3105bc8d9b7b/tokens/typography.css">
-  <link rel="stylesheet" href="_ds/enesense-design-system-ff36ae9e-c4d3-4cc3-a810-3105bc8d9b7b/tokens/spacing.css">
-  <link rel="stylesheet" href="_ds/enesense-design-system-ff36ae9e-c4d3-4cc3-a810-3105bc8d9b7b/tokens/radius-elevation.css">
-  <link rel="stylesheet" href="_ds/enesense-design-system-ff36ae9e-c4d3-4cc3-a810-3105bc8d9b7b/styles.css">
-  <script src="_ds/enesense-design-system-ff36ae9e-c4d3-4cc3-a810-3105bc8d9b7b/_ds_bundle.js"></script>
-  <style>
-    @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap");
-    :root{ --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
-    body{ margin:0; font-family:var(--font-sans); -webkit-font-smoothing:antialiased; }
-    a{ color:#5AA9FF; text-decoration:none; } a:hover{ color:#8CC3FF; }
-    .vc-card{ transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-    .vc-card:hover{ transform:translateY(-3px); border-color:rgba(90,169,255,.6); box-shadow:0 24px 50px -16px rgba(0,0,0,.7), 0 0 40px -8px rgba(67,131,228,.6); }
-    @keyframes vc-grid{ from{ background-position:0 0 } to{ background-position:0 60px } }
-    @keyframes vc-boot{ 0%{ opacity:0; transform:translateY(12px) } 60%{ opacity:1 } 100%{ opacity:1; transform:translateY(0) } }
-    @keyframes vc-signal{ 0%,100%{ opacity:.4 } 50%{ opacity:1 } }
-  </style>
-</helmet>
-
-<div style="position:relative; min-height:100vh; padding:64px 40px 100px; box-sizing:border-box; overflow:hidden; font-family:var(--font-sans); color:#DCE8FA;
-            background:radial-gradient(ellipse 900px 520px at 50% -8%, rgba(67,131,228,.2), transparent 60%), radial-gradient(ellipse 700px 500px at 82% 112%, rgba(25,203,182,.12), transparent 60%), linear-gradient(180deg,#05070C,#03040a);">
-
-  <!-- perspective grid floor -->
-  <div style="position:absolute; left:-20%; right:-20%; bottom:0; height:38%; pointer-events:none; z-index:0; background-image:linear-gradient(rgba(90,169,255,.32) 1px, transparent 1px), linear-gradient(90deg, rgba(90,169,255,.16) 1px, transparent 1px); background-size:64px 64px, 64px 64px; transform:perspective(400px) rotateX(74deg); transform-origin:bottom center; -webkit-mask-image:linear-gradient(0deg,#000,transparent 80%); mask-image:linear-gradient(0deg,#000,transparent 80%); animation:vc-grid 4.5s linear infinite;"></div>
-
-  <div style="position:relative; z-index:1; max-width:1180px; margin:0 auto 8px;">
-    <div style="display:inline-flex; align-items:center; gap:8px; margin-bottom:18px;">
-      <span style="width:9px; height:9px; border-radius:50%; background:#3EE2C9; box-shadow:0 0 8px 1px rgba(62,226,201,.9); animation:vc-signal 1.6s ease-in-out infinite;"></span>
-      <span style="font:700 13px/1 var(--font-mono); letter-spacing:.16em; text-transform:uppercase; color:rgba(140,195,255,.7);">vision-claude</span>
-    </div>
-    <span style="display:block; font:800 38px/1.15 var(--font-sans); color:#EAF2FF; letter-spacing:-.01em; text-shadow:0 0 26px rgba(90,169,255,.5);">visionOS App — Sci-Fi HUD design</span>
-    <p style="margin:14px 0 0; font:400 16px/1.7 var(--font-sans); color:rgba(190,217,255,.62); max-width:780px;">Based on the 2026-07-07 UI Brief, with a sci-fi HUD visual direction. 7 screens total, each a Design Component you can open directly in a browser; screen 03 (Chat) includes interactive expand/collapse, slash filtering, permission mode and model menus.</p>
-  </div>
-
-  <!-- system summary -->
-  <div style="position:relative; z-index:1; max-width:1180px; margin:32px auto 44px; border-radius:16px; padding:24px 26px; display:flex; flex-direction:column; gap:14px;
-              background:linear-gradient(160deg, rgba(16,27,45,.78), rgba(7,12,22,.74)); border:1px solid rgba(90,169,255,.3); box-shadow:0 0 50px -16px rgba(67,131,228,.4);">
-    <span style="font:700 10px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.2em; color:#5AA9FF;">◇ Visual system summary</span>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px;">
-      <div>
-        <div style="font:700 13.5px/1.3 var(--font-sans); color:#EAF2FF; margin-bottom:4px;">Sci-fi HUD language</div>
-        <div style="font:400 13px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Perspective grid floor, holographic dark panels, corner brackets, scan bands, light trails along execution paths, glowing status orbs — evoking a "cockpit control console" feel.</div>
-      </div>
-      <div>
-        <div style="font:700 13.5px/1.3 var(--font-sans); color:#EAF2FF; margin-bottom:4px;">Color (carried over from EneSense)</div>
-        <div style="font:400 13px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Primary blue brightened to holographic blue #5AA9FF; success teal #3EE2C9, warning orange, and error red are brightened in tandem with added glow. Meaning unchanged — it just glows now.</div>
-      </div>
-      <div>
-        <div style="font:700 13.5px/1.3 var(--font-sans); color:#EAF2FF; margin-bottom:4px;">Typography</div>
-        <div style="font:400 13px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Monospace (SF Mono / JetBrains Mono) is used extensively for ids, JSON, commands, telemetry numbers, and all-caps microlabels to reinforce the terminal/HUD feel; body copy uses sans.</div>
-      </div>
-      <div>
-        <div style="font:700 13.5px/1.3 var(--font-sans); color:#EAF2FF; margin-bottom:4px;">Motion</div>
-        <div style="font:400 13px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Grid advances slowly, scan bands sweep across panels, cards "boot in" one by one, status orbs pulse, sound waves and signal bars tick. Motion stays restrained and never interferes with reading.</div>
+<div class="air">
+  <div class="wrap">
+    <header>
+      <div class="brand"><img src="install/icon.png" alt="" width="38" height="38"><span lang="zh-Hant">牧星灣 Starherd</span><span lang="en">Starherd</span></div>
+      <button class="lang" type="button" id="lang"><span lang="zh-Hant">English</span><span lang="en">繁體中文</span></button>
+    </header>
+    <div class="say">
+      <h1><span lang="zh-Hant">隨時看顧你的 coding agent</span><span lang="en">Tend your coding agents</span></h1>
+      <p lang="zh-Hant">每一個對話是一顆星球，繞著你轉。<br>電腦上的 agent 誰在跑、誰在等你、誰做完了，抬頭就看得到。</p>
+      <p lang="en">Every session is a planet in orbit around you. Look up to see which agents on your computer are running, waiting for you, or done.</p>
+      <div class="go">
+        <a href="install/" data-install><span lang="zh-Hant">安裝 server</span><span lang="en">Install the server</span></a>
+        <a href="#mac"><span lang="zh-Hant">安裝 Mac 版</span><span lang="en">Get the Mac app</span></a>
       </div>
     </div>
   </div>
-
-  <!-- grid of screens -->
-  <div style="position:relative; z-index:1; max-width:1180px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:18px;">
-
-    <a href="01-session-list.dc.html" class="vc-card" style="display:block; border-radius:16px; padding:22px 24px; background:linear-gradient(160deg, rgba(16,27,45,.7), rgba(9,14,24,.68)); border:1px solid rgba(90,169,255,.28); box-shadow:0 0 30px -14px rgba(67,131,228,.4); animation:vc-boot .5s ease both;">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:rgba(90,169,255,.14); border:1px solid rgba(90,169,255,.35); color:#8CC3FF; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-mono); flex-shrink:0; box-shadow:0 0 12px -3px rgba(90,169,255,.6);">01</span>
-        <span style="font:700 17px/1.3 var(--font-sans); color:#EAF2FF;">Session list</span>
-      </div>
-      <div style="font:400 13.5px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">App home. Status pill/spine system, boot-in animation, empty state.</div>
-    </a>
-
-    <a href="02-new-session.dc.html" class="vc-card" style="display:block; border-radius:16px; padding:22px 24px; background:linear-gradient(160deg, rgba(16,27,45,.7), rgba(9,14,24,.68)); border:1px solid rgba(90,169,255,.28); box-shadow:0 0 30px -14px rgba(67,131,228,.4); animation:vc-boot .5s ease .06s both;">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:rgba(90,169,255,.14); border:1px solid rgba(90,169,255,.35); color:#8CC3FF; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-mono); flex-shrink:0; box-shadow:0 0 12px -3px rgba(90,169,255,.6);">02</span>
-        <span style="font:700 17px/1.3 var(--font-sans); color:#EAF2FF;">New session</span>
-      </div>
-      <div style="font:400 13.5px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Two steps: select project → new conversation / resume existing conversation.</div>
-    </a>
-
-    <a href="03-chat.dc.html" class="vc-card" style="display:block; border-radius:16px; padding:22px 24px; background:linear-gradient(160deg, rgba(24,40,68,.8), rgba(12,20,36,.76)); border:1px solid rgba(90,169,255,.6); box-shadow:0 0 40px -10px rgba(67,131,228,.7); animation:vc-boot .5s ease .12s both;">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:linear-gradient(180deg,#5AA9FF,#2F6FD6); color:#fff; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-mono); flex-shrink:0; box-shadow:0 0 16px -2px rgba(90,169,255,.85);">03</span>
-        <span style="font:700 17px/1.3 var(--font-sans); color:#EAF2FF;">Chat (core screen)</span>
-        <span style="margin-left:auto; font:600 9px/1 var(--font-mono); letter-spacing:.1em; color:#8CC3FF; text-transform:uppercase;">Interactive</span>
-      </div>
-      <div style="font:400 13.5px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Execution trace, permission approvals, permission mode / slash / model menus.</div>
-    </a>
-
-    <a href="04-diff.dc.html" class="vc-card" style="display:block; border-radius:16px; padding:22px 24px; background:linear-gradient(160deg, rgba(16,27,45,.7), rgba(9,14,24,.68)); border:1px solid rgba(90,169,255,.28); box-shadow:0 0 30px -14px rgba(67,131,228,.4); animation:vc-boot .5s ease .18s both;">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:rgba(90,169,255,.14); border:1px solid rgba(90,169,255,.35); color:#8CC3FF; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-mono); flex-shrink:0; box-shadow:0 0 12px -3px rgba(90,169,255,.6);">04</span>
-        <span style="font:700 17px/1.3 var(--font-sans); color:#EAF2FF;">Changes (Diff)</span>
-      </div>
-      <div style="font:400 13.5px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Loading / failed / no changes / file list / single-file diff.</div>
-    </a>
-
-    <a href="05-settings.dc.html" class="vc-card" style="display:block; border-radius:16px; padding:22px 24px; background:linear-gradient(160deg, rgba(16,27,45,.7), rgba(9,14,24,.68)); border:1px solid rgba(90,169,255,.28); box-shadow:0 0 30px -14px rgba(67,131,228,.4); animation:vc-boot .5s ease .24s both;">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:rgba(90,169,255,.14); border:1px solid rgba(90,169,255,.35); color:#8CC3FF; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-mono); flex-shrink:0; box-shadow:0 0 12px -3px rgba(90,169,255,.6);">05</span>
-        <span style="font:700 17px/1.3 var(--font-sans); color:#EAF2FF;">Settings</span>
-      </div>
-      <div style="font:400 13.5px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Server/Token form + "Pair via browser" entry point.</div>
-    </a>
-
-    <a href="06-pair-web.dc.html" class="vc-card" style="display:block; border-radius:16px; padding:22px 24px; background:linear-gradient(160deg, rgba(16,27,45,.7), rgba(9,14,24,.68)); border:1px solid rgba(90,169,255,.28); box-shadow:0 0 30px -14px rgba(67,131,228,.4); animation:vc-boot .5s ease .3s both;">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:rgba(90,169,255,.14); border:1px solid rgba(90,169,255,.35); color:#8CC3FF; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-mono); flex-shrink:0; box-shadow:0 0 12px -3px rgba(90,169,255,.6);">06</span>
-        <span style="font:700 17px/1.3 var(--font-sans); color:#EAF2FF;">Pairing — web page</span>
-      </div>
-      <div style="font:400 13.5px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Safari/desktop browser page, sci-fi dark web styling.</div>
-    </a>
-
-    <a href="07-pair-app-confirm.dc.html" class="vc-card" style="display:block; border-radius:16px; padding:22px 24px; background:linear-gradient(160deg, rgba(16,27,45,.7), rgba(9,14,24,.68)); border:1px solid rgba(90,169,255,.28); box-shadow:0 0 30px -14px rgba(67,131,228,.4); animation:vc-boot .5s ease .36s both;">
-      <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
-        <span style="width:36px; height:36px; border-radius:10px; background:rgba(90,169,255,.14); border:1px solid rgba(90,169,255,.35); color:#8CC3FF; display:flex; align-items:center; justify-content:center; font:700 14px/1 var(--font-mono); flex-shrink:0; box-shadow:0 0 12px -3px rgba(90,169,255,.6);">07</span>
-        <span style="font:700 17px/1.3 var(--font-sans); color:#EAF2FF;">Pairing — app-side confirm</span>
-      </div>
-      <div style="font:400 13.5px/1.6 var(--font-sans); color:rgba(190,217,255,.6);">Confirmation card after the deep link is caught, using the app's HUD language.</div>
-    </a>
-
-  </div>
-
+</div>
+<div class="view">
+  <img lang="zh-Hant" src="shots/scene-zh-2560.webp" srcset="shots/scene-zh-1280.webp 1280w, shots/scene-zh-2560.webp 2560w" sizes="(max-width: 720px) 180vw, 100vw" width="2560" height="1440" loading="lazy" alt="Apple Vision Pro 上的牧星灣：月光下的湖面，幾顆星球繞著中間的圓環">
+  <img lang="en" src="shots/scene-en-2560.webp" srcset="shots/scene-en-1280.webp 1280w, shots/scene-en-2560.webp 2560w" sizes="(max-width: 720px) 180vw, 100vw" width="2560" height="1440" loading="lazy" alt="Starherd on Apple Vision Pro: planets circle a ring above a moonlit lake">
 </div>
 
-</x-dc>
+<main class="wrap">
+  <section>
+    <h2><span lang="zh-Hant">離開座位，也知道做到哪裡</span><span lang="en">Step away and still know how it’s going</span></h2>
+    <p class="lead" lang="zh-Hant">在 iPhone 和 iPad 上，每台電腦的對話都排在同一份清單裡。</p>
+    <p class="lead" lang="en">On iPhone and iPad, the sessions on all your computers share one list.</p>
+    <div class="phones">
+      <div>
+        <img lang="zh-Hant" src="shots/list-zh.webp" width="720" height="1564" loading="lazy" alt="對話清單，標出正在執行、等你允許和剛做完的對話">
+        <img lang="en" src="shots/list-en.webp" width="720" height="1564" loading="lazy" alt="The session list, marking which sessions are working, waiting or just finished">
+        <h3><span lang="zh-Hant">誰在等你，一眼看出來</span><span lang="en">See who is waiting for you</span></h3>
+        <p lang="zh-Hant">正在跑的、等你決定的、已經做完的，各有各的標示。</p>
+        <p lang="en">Running, waiting for a decision, or done: each one is marked.</p>
+      </div>
+      <div>
+        <img lang="zh-Hant" src="shots/permission-zh.webp" width="720" height="1564" loading="lazy" alt="agent 要執行 git push，畫面上有允許和拒絕兩個按鈕">
+        <img lang="en" src="shots/permission-en.webp" width="720" height="1564" loading="lazy" alt="An agent asks to run git push, with Approve and Deny buttons">
+        <h3><span lang="zh-Hant">卡住時幫它一把</span><span lang="en">Help when one is stuck</span></h3>
+        <p lang="zh-Hant">agent 要執行指令、修改檔案之前會先問你。看清楚再按允許或拒絕。</p>
+        <p lang="en">An agent asks before it runs a command or changes a file. Read it, then allow or deny.</p>
+      </div>
+      <div>
+        <img lang="zh-Hant" src="shots/diff-zh.webp" width="720" height="1564" loading="lazy" alt="程式碼的修改內容，刪掉的行是紅色，新增的行是綠色">
+        <img lang="en" src="shots/diff-en.webp" width="720" height="1564" loading="lazy" alt="Code changes, with removed lines in red and added lines in green">
+        <h3><span lang="zh-Hant">直接看結果</span><span lang="en">Look at the result</span></h3>
+        <p lang="zh-Hant">改了哪幾行、畫了什麼圖、寫了什麼檔案，在對話裡就能打開。</p>
+        <p lang="en">Open the changed lines, the pictures and the files right in the conversation.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span lang="zh-Hant">在 Vision Pro 上，放進你的房間</span><span lang="en">On Vision Pro, it’s in the room with you</span></h2>
+    <img class="room" lang="zh-Hant" src="shots/orbit-zh-2560.webp" srcset="shots/orbit-zh-1280.webp 1280w, shots/orbit-zh-2560.webp 2560w" sizes="(max-width: 720px) 130vw, 1080px" width="2560" height="1440" loading="lazy" alt="客廳裡，幾顆代表對話的星球繞著發光的圓環">
+    <img class="room" lang="en" src="shots/orbit-en-2560.webp" srcset="shots/orbit-en-1280.webp 1280w, shots/orbit-en-2560.webp 2560w" sizes="(max-width: 720px) 130vw, 1080px" width="2560" height="1440" loading="lazy" alt="Planets, one for each session, circle a glowing ring in a living room">
+    <div class="notes">
+      <div>
+        <h3><span lang="zh-Hant">用手轉動軌道</span><span lang="en">Turn the orbit by hand</span></h3>
+        <p lang="zh-Hant">捏住拖一下，整個軌道跟著轉。捏兩下星球就打開那個對話。</p>
+        <p lang="en">Pinch and drag to spin it. Double-pinch a planet to open its conversation.</p>
+      </div>
+      <div>
+        <h3><span lang="zh-Hant">直接用說的</span><span lang="en">Just say it</span></h3>
+        <p lang="zh-Hant">問語音助理現在的狀況，或請他把你的話轉告 agent。聲音在裝置上辨識，不會上傳。</p>
+        <p lang="en">Ask the voice assistant how things are going. Speech is recognized on the device. For now it understands and speaks Mandarin Chinese only.</p>
+      </div>
+      <div>
+        <h3><span lang="zh-Hant">換個地方工作</span><span lang="en">Work somewhere else</span></h3>
+        <p lang="zh-Hant">走進月湖：夜空、湖面、一棵發光的樹，對話視窗照樣在你面前。</p>
+        <p lang="en">Step into the Moon Lake: a night sky, still water and a glowing tree, with your conversations still in front of you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="get">
+    <h2><span lang="zh-Hant">開始使用</span><span lang="en">Get started</span></h2>
+    <p class="lead" lang="zh-Hant">agent 在你自己的電腦上執行，所以先在那台電腦裝好 server，再裝你要用的 App。</p>
+    <p class="lead" lang="en">The agents run on your own computer, so install the server there first, then the app you want to use.</p>
+    <div class="gets">
+      <div class="get">
+        <h3><span lang="zh-Hant">Server（Mac、Windows）</span><span lang="en">Server for Mac and Windows</span></h3>
+        <div>
+          <p lang="zh-Hant">執行一行指令，再配對一次。Mac 需要 macOS 26 以上；Windows 需要 64 位元的 Windows 11，或 Windows 10 1803 以上。目前支援的 agent 是 Claude Code，要用你自己的帳號登入。</p>
+          <p lang="en">Run one command, then pair once. It needs macOS 26 or later, or 64-bit Windows 11 or Windows 10 version 1803 or later. The agent supported today is Claude Code, signed in with your own account.</p>
+          <p><a href="install/" data-install><span lang="zh-Hant">看安裝步驟</span><span lang="en">Read the setup steps</span></a></p>
+        </div>
+      </div>
+      <div class="get" id="mac">
+        <h3><span lang="zh-Hant">Mac 版 App</span><span lang="en">Mac app</span></h3>
+        <div>
+          <p lang="zh-Hant">需要 macOS 26 以上。打開「終端機」，貼上這一行，按 Return：</p>
+          <p lang="en">You need macOS 26 or later. Open Terminal, paste this line and press Return:</p>
+          <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/echoulen/vision-claude-macos/main/install.sh | bash -s -- --app</code></div>
+          <p lang="zh-Hant">裝好後在「應用程式」裡，名稱是 VisionClaude。</p>
+          <p lang="en">You’ll find it in Applications, under the name VisionClaude.</p>
+        </div>
+      </div>
+      <div class="get">
+        <h3><span lang="zh-Hant">iPhone、iPad、Vision Pro</span><span lang="en">iPhone, iPad and Vision Pro</span></h3>
+        <div>
+          <p lang="zh-Hant">正在準備上架 App Store。</p>
+          <p lang="en">Coming to the App Store.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span lang="zh-Hant">中間沒有我們的伺服器</span><span lang="en">No server of ours in between</span></h2>
+    <p class="lead" lang="zh-Hant">App 直接連到你自己的電腦，我們不收集任何資料。電腦上的 agent 會把你的請求送給它的 AI 服務；在手機、平板和 Vision Pro 上，App 會先說明清楚並請你同意，才加入第一台電腦。</p>
+    <p class="lead" lang="en">The app connects straight to your own computer, and we collect nothing. The agent on your computer sends your requests to its AI service; on iPhone, iPad and Vision Pro, the app explains this and asks for your consent before you add your first computer.</p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>
+    <a href="https://github.com/echoulen/vision-claude-macos/blob/main/PRIVACY.md"><span lang="zh-Hant">隱私權政策</span><span lang="en">Privacy policy</span></a>
+    <a href="https://github.com/echoulen/vision-claude-macos/issues"><span lang="zh-Hant">問題與建議</span><span lang="en">Help and feedback</span></a>
+    <a href="https://github.com/echoulen/vision-claude-macos">GitHub</a>
+  </p>
+  <p lang="zh-Hant">牧星灣是獨立開發的 App，與 Anthropic 無隸屬關係，也未經其背書。Claude 是 Anthropic 的商標。</p>
+  <p lang="en">Starherd is an independent app. It is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.</p>
+</footer>
+
+<script>
+  // 沒有外部程式、不記錄任何東西。
+  const root = document.documentElement;
+  const text = (zh, en) => root.lang === "en" ? en : zh;
+  function setLang(lang) {
+    root.lang = lang;
+    document.title = text("牧星灣 Starherd", "Starherd");
+    for (const a of document.querySelectorAll("[data-install]")) a.href = "install/?lang=" + (lang === "en" ? "en" : "zh");
+    for (const b of document.querySelectorAll(".cmd button")) b.textContent = text("複製", "Copy");
+  }
+  for (const box of document.querySelectorAll(".cmd")) {
+    const code = box.querySelector("code"), button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-live", "polite");
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = text("已複製", "Copied");
+      } catch {
+        getSelection().selectAllChildren(code);
+        button.textContent = text("已選取", "Selected");
+      }
+      setTimeout(() => { button.textContent = text("複製", "Copy"); }, 1800);
+    };
+    box.append(button);
+  }
+  setLang(root.lang);
+  document.getElementById("lang").onclick = () => setLang(root.lang === "en" ? "zh-Hant" : "en");
+</script>
 </body>
 </html>
