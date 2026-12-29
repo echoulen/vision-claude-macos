@@ -38,7 +38,12 @@ ERR_LOG="$HOME/Library/Logs/vision-claude-server.err.log"
 NODE="$INSTALL_DIR/VisionClaudeServer"
 # /Applications 是全機器共用的路徑,覆寫純粹是為了能測這支腳本本身——理由同 VC_LABEL。
 APP_DIR="${VC_APP_DIR:-/Applications}"
-APP_PATH="$APP_DIR/VisionClaude.app"
+APP_PATH="$APP_DIR/Starherd.app"
+# 0.17.1 以前的檔名。下載包裡也仍是這個名字：舊版 App 內的更新程式只認它。
+OLD_APP_PATH="$APP_DIR/VisionClaude.app"
+# 新舊檔名都認得；執行檔的名字沒有改。
+APP_PROCESS="$APP_DIR/(Starherd|VisionClaude)[.]app/Contents/MacOS/VisionClaude"
+APP_BUNDLE_ID="io.echoulen.visionclaude"
 APP_TARBALL_NAME="VisionClaude-macos.tar.gz"
 # 指向本機 tarball 時跳過下載直接用它。理由同 VC_LABEL/VC_APP_DIR:要能在 dist repo
 # 還沒有 App asset 的情況下,把安裝流程完整跑到底驗證這支腳本本身。
@@ -147,12 +152,12 @@ install_app() {
   # 有沒有在跑要記下來:換完檔案要把它開回來(使用者按的是「更新」,不是「關掉 App」),
   # 但只限原本就開著的情況——沒開著的時候硬開一個視窗出來是多管閒事。
   local app_was_running=0
-  if pgrep -f "$APP_PATH/Contents/MacOS/VisionClaude" >/dev/null 2>&1; then
+  if pgrep -f "$APP_PROCESS" >/dev/null 2>&1; then
     app_was_running=1
     info "Quitting running App"
-    osascript -e 'quit app "VisionClaude"' 2>/dev/null || true
+    osascript -e "quit app id \"$APP_BUNDLE_ID\"" 2>/dev/null || true
     sleep 1
-    pkill -f "$APP_PATH/Contents/MacOS/VisionClaude" 2>/dev/null || true
+    pkill -f "$APP_PROCESS" 2>/dev/null || true
     sleep 1
   fi
 
@@ -184,6 +189,10 @@ install_app() {
   # 順帶保留原本的好處:「舊的離開」到「新的就位」之間只留一次 rename 的窗口，而不是
   # 整個 ditto 的時長，把可能「新舊都不在」的空窗壓到最小。
   local backup="$APP_DIR/.VisionClaude.app.old.$$"
+  # 還是舊檔名：先改名再換內容，Dock 上釘的圖示才跟得過來。
+  if [ -d "$OLD_APP_PATH" ] && [ ! -e "$APP_PATH" ]; then
+    mv "$OLD_APP_PATH" "$APP_PATH" || { warn "Could not rename ${OLD_APP_PATH}. Drag it to the Trash in Finder, then rerun this line."; return 1; }
+  fi
   if [ -e "$APP_PATH" ]; then
     mv "$APP_PATH" "$backup" || {
       warn "Could not move the existing ${APP_PATH} out of the way (it's likely installed via App Store/TestFlight, and rm/mv can't elevate privileges).
@@ -208,6 +217,11 @@ install_app() {
   rm -rf "$backup" 2>/dev/null \
     || warn "The new App is installed, but the previous version is left at ${backup} (owned by root, only root can delete it). To clean it up, run:
      sudo rm -rf '${backup}'"
+
+  # 新舊兩份都在：留著舊的，系統會不知道要開哪一份。
+  if [ -d "$OLD_APP_PATH" ]; then
+    rm -rf "$OLD_APP_PATH" 2>/dev/null || warn "An older copy is left at ${OLD_APP_PATH}. Drag it to the Trash in Finder."
+  fi
 
   # 開回來只在原本就開著時做,理由見上面 app_was_running。開不起來不該讓整個安裝算失敗——
   # 檔案已經就位了,使用者自己點一下也是一樣的。
@@ -309,19 +323,23 @@ uninstall() {
   ok "Removed $INSTALL_DIR and $PLIST"
   remove_menubar
   # 安裝時一起裝,移除也要一起移除,否則會留下一個連不到 server 的殘骸。
-  if [ -d "$APP_PATH" ]; then
-    osascript -e 'quit app "VisionClaude"' 2>/dev/null || true
+  if [ -d "$APP_PATH" ] || [ -d "$OLD_APP_PATH" ]; then
+    osascript -e "quit app id \"$APP_BUNDLE_ID\"" 2>/dev/null || true
     sleep 1
-    pkill -f "$APP_PATH/Contents/MacOS/VisionClaude" 2>/dev/null || true
+    pkill -f "$APP_PROCESS" 2>/dev/null || true
+  fi
+  local app
+  for app in "$APP_PATH" "$OLD_APP_PATH"; do
+    [ -d "$app" ] || continue
     # rm 不會提權,App Store／TestFlight 裝的 bundle(root:wheel)刪不掉。失敗不能讓
     # set -e 中止 uninstall——後面那句「設定與 session 記錄保留在…」才是使用者需要的資訊。
-    rm -rf "$APP_PATH" 2>/dev/null || true
-    if [ -e "$APP_PATH" ]; then
-      warn "Could not remove ${APP_PATH} (it's likely installed via App Store/TestFlight). Drag it to the Trash in Finder."
+    rm -rf "$app" 2>/dev/null || true
+    if [ -e "$app" ]; then
+      warn "Could not remove ${app} (it's likely installed via App Store/TestFlight). Drag it to the Trash in Finder."
     else
-      ok "Removed $APP_PATH"
+      ok "Removed $app"
     fi
-  fi
+  done
   echo "   Config and session data remain in ${DATA_DIR} (remove them manually with rm -rf if you want them gone too)"
   exit 0
 }

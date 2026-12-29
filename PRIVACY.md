@@ -2,7 +2,7 @@
 
 _Last updated: 2026-12-26_
 
-Starherd is a client for a server that **you** install and run on your own Mac or Windows PC. The Mac app is still called VisionClaude; this policy covers both. （[中文版在下面](#隱私權政策--牧星灣starherd)）
+Starherd is a client for a server that **you** install and run on your own Mac or Windows PC. This policy covers the iPhone, iPad, Vision Pro and Mac apps. （[中文版在下面](#隱私權政策--牧星灣starherd)）
 
 ## What we collect
 
@@ -41,7 +41,7 @@ Questions: open an issue at <https://github.com/echoulen/vision-claude-macos/iss
 
 _最後更新：2026-12-26_
 
-牧星灣是一個用戶端，連線的對象是**你自己**安裝在 Mac 或 Windows 電腦上的 server。Mac 版目前仍叫 VisionClaude，適用同一份政策。
+牧星灣是一個用戶端，連線的對象是**你自己**安裝在 Mac 或 Windows 電腦上的 server。iPhone、iPad、Vision Pro 和 Mac 版都適用這份政策。
 
 - **我們不收集任何資料。** 開發者沒有架設任何伺服器，App 裡沒有分析、廣告或追蹤程式。
 - **你的電腦。** 訊息、程式碼、檔案、圖片和對話紀錄只在 App 和你配對的電腦之間傳送，不會經過開發者。

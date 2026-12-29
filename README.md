@@ -4,7 +4,7 @@ Tend the coding agents on your Mac or Windows PC from iPhone, iPad, Apple Vision
 
 **[Website →](https://echoulen.github.io/vision-claude-macos/)** (English, 繁體中文)
 
-Starherd was called vision-claude before, and the commands, folders and the Mac app (VisionClaude) still use that name.
+Starherd was called vision-claude before, and the commands, folders and the server’s menu bar app (VisionClaude Server) still use that name.
 
 ## Install
 
