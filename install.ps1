@@ -60,7 +60,7 @@ $DownloadParts = 8
 function Info($m) { Write-Host "==> $m" -ForegroundColor Cyan }
 function Ok($m)   { Write-Host "  [ok] $m" -ForegroundColor Green }
 function Warn($m) { Write-Host "  [!] $m" -ForegroundColor Yellow }
-function Die($m)  { Restore-QuickEdit; throw "vision-claude install failed: $m" }
+function Die($m)  { Restore-QuickEdit; throw "Starherd server install failed: $m" }
 
 # The console's QuickEdit mode freezes all output the moment the user clicks inside the window
 # (it starts a text selection) until Enter/Esc is pressed, which looks exactly like the installer
@@ -175,7 +175,7 @@ function Remove-DirWithRetry($path) {
 }
 
 function Invoke-Uninstall {
-  Info 'Uninstalling vision-claude server'
+  Info 'Uninstalling the Starherd server'
   # Hooks first: they point at server\VisionClaudeServer.exe, and once that's gone every claude
   # session on this machine would report a hook error.
   $hooksCli = Join-Path $ServerDir 'lib\hooks-cli.js'
@@ -187,7 +187,9 @@ function Invoke-Uninstall {
   }
   Remove-ItemProperty -Path $RunKey -Name $RunName -ErrorAction SilentlyContinue
   if ($ProgramsDir) {
-    Remove-Item -LiteralPath (Join-Path $ProgramsDir 'VisionClaude.lnk') -ErrorAction SilentlyContinue
+    foreach ($name in 'Starherd.lnk', 'VisionClaude.lnk') {
+      Remove-Item -LiteralPath (Join-Path $ProgramsDir $name) -ErrorAction SilentlyContinue
+    }
   }
   Stop-VisionClaude
   Info 'Removing the firewall rule (administrator approval needed)'
@@ -209,15 +211,17 @@ function New-StartMenuShortcut {
   $link = $null
   try {
     if (-not $ProgramsDir) { Warn "Couldn't find the Start menu Programs folder; skipping the shortcut."; return }
-    $lnkPath = Join-Path $ProgramsDir 'VisionClaude.lnk'
+    $lnkPath = Join-Path $ProgramsDir 'Starherd.lnk'
     $shell = New-Object -ComObject WScript.Shell
     $link = $shell.CreateShortcut($lnkPath)
     $link.TargetPath = $TrayExe
     $link.Arguments = ''
     $link.WorkingDirectory = $TrayDir
     $link.IconLocation = "$TrayExe,0"
-    $link.Description = 'VisionClaude server'
+    $link.Description = 'Starherd server'
     $link.Save()
+    # The shortcut's name before the app was renamed.
+    Remove-Item -LiteralPath (Join-Path $ProgramsDir 'VisionClaude.lnk') -ErrorAction SilentlyContinue
     Ok "Start menu shortcut: $lnkPath"
   } catch {
     Warn "Couldn't create the Start menu shortcut: $($_.Exception.Message)"
@@ -408,7 +412,7 @@ $ClaudeBin = Find-NativeClaude
 if (-not $ClaudeBin) {
   $other = Get-Command claude -ErrorAction SilentlyContinue | Select-Object -First 1
   $prompt = if ($other) {
-    "Only $($other.Source) was found; vision-claude needs the native claude.exe. Install native Claude Code now?"
+    "Only $($other.Source) was found; the Starherd server needs the native claude.exe. Install native Claude Code now?"
   } else {
     'Claude Code is not installed. Install it now?'
   }
@@ -502,7 +506,7 @@ if (Test-Path $ConfigPath) {
     if (-not (Test-Path $projectsRoot)) { Warn "$projectsRoot doesn't exist yet; create it or edit projectsRoot in $ConfigPath" }
     $cfg | Add-Member -NotePropertyName projectsRoot -NotePropertyValue $projectsRoot
   } elseif (-not (Test-Path $defaultRoot)) {
-    Info "No projects folder yet: open Vision Claude from the system tray and pick one with CHOOSE FOLDER."
+    Info "No projects folder yet: open Starherd from the system tray and pick one with CHOOSE FOLDER."
   }
 }
 $Port = if ($cfg.PSObject.Properties['port']) { [int]$cfg.port } else { 8790 }
@@ -542,7 +546,7 @@ New-StartMenuShortcut
 # opening the app, so it should start silently instead of popping the status window.
 Set-ItemProperty -Path $RunKey -Name $RunName -Value "`"$TrayExe`" --background"
 Start-Process -FilePath $TrayExe -WorkingDirectory $TrayDir -ArgumentList '--background'
-Ok "Starts automatically when $env:USERNAME signs in (VisionClaude icon in the system tray)"
+Ok "Starts automatically when $env:USERNAME signs in (Starherd icon in the system tray)"
 
 # -- Health check ------------------------------------------------------------
 Info "Waiting for the server on port $Port"
@@ -564,7 +568,7 @@ if (-not $healthy) {
 $listener = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
 $listenerPath = if ($listener) { (Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue).Path } else { $null }
 if (-not $listenerPath -or -not $listenerPath.StartsWith($ServerDir, [StringComparison]::OrdinalIgnoreCase)) {
-  Die "Port $Port is held by another program or by vision-claude of another signed-in Windows account. Sign that account out (or uninstall it there) and rerun."
+  Die "Port $Port is held by another program or by the Starherd server of another signed-in Windows account. Sign that account out (or uninstall it there) and rerun."
 }
 Ok 'Server is running'
 
@@ -573,8 +577,8 @@ Write-Host 'Pair a device: open one of these in its browser (Safari on iPhone, i
 foreach ($ip in (Get-LanAddresses)) { Write-Host "   http://${ip}:$Port/pair" }
 Write-Host ''
 Write-Host "Logs: $LogFile"
-Write-Host 'The VisionClaude icon in the system tray can stop / start the server and copy the pairing link.'
-Write-Host 'Open it any time from the Start menu: VisionClaude.'
+Write-Host 'The Starherd icon in the system tray can stop / start the server and copy the pairing link.'
+Write-Host 'Open it any time from the Start menu: Starherd.'
 if ($ClaudeInstalledNow) {
   Write-Host ''
   Write-Host 'Claude Code was just installed and still needs you to sign in: run `claude` in a new terminal,'

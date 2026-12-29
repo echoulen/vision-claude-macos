@@ -4,7 +4,7 @@ Tend the coding agents on your Mac or Windows PC from iPhone, iPad, Apple Vision
 
 **[Website →](https://echoulen.github.io/vision-claude-macos/)** (English, 繁體中文)
 
-Starherd was called vision-claude before, and the commands, folders and the server’s menu bar app (VisionClaude Server) still use that name.
+Starherd was called vision-claude before, and the commands and folders still use that name.
 
 ## Install
 
@@ -33,7 +33,7 @@ Nothing to clone, no Node or Xcode required. The iPhone, iPad and Vision Pro app
 | `⌘N` | New session |
 | `⌘0` | Session list |
 | `⌘1`–`⌘9` | Jump to a session |
-| `⌥⌘V` | Bring Vision Claude to front from any app |
+| `⌥⌘V` | Bring Starherd to front from any app |
 | `⌘⇧G` | Tile all windows |
 | `⌘⇧←` / `⌘⇧→` | Focus the window to the left / right |
 | `⌘,` | Settings |

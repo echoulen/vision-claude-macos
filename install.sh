@@ -48,12 +48,16 @@ APP_TARBALL_NAME="VisionClaude-macos.tar.gz"
 # 指向本機 tarball 時跳過下載直接用它。理由同 VC_LABEL/VC_APP_DIR:要能在 dist repo
 # 還沒有 App asset 的情況下,把安裝流程完整跑到底驗證這支腳本本身。
 APP_TARBALL_LOCAL="${VC_APP_TARBALL:-}"
-# 選單列小程式（VisionClaude Server.app）：跟著 server 一起裝，由自己的 LaunchAgent 在登入時
+# 選單列小程式（Starherd Server.app）：跟著 server 一起裝，由自己的 LaunchAgent 在登入時
 # 帶起來（只負責開 App，不是常駐服務，所以 KeepAlive 為 false）。label 可覆蓋的理由同 VC_LABEL。
 MENUBAR_LABEL="${VC_MENUBAR_LABEL:-io.echoulen.vision-claude-menubar}"
 MENUBAR_PLIST="$HOME/Library/LaunchAgents/$MENUBAR_LABEL.plist"
-MENUBAR_APP_NAME="VisionClaude Server.app"
-MENUBAR_APP_PATH="$APP_DIR/$MENUBAR_APP_NAME"
+MENUBAR_APP_PATH="$APP_DIR/Starherd Server.app"
+# 0.17.1 以前的檔名。發佈包裡也仍是這個名字：舊版小程式的自我更新只認它。
+MENUBAR_OLD_NAME="VisionClaude Server.app"
+MENUBAR_OLD_PATH="$APP_DIR/$MENUBAR_OLD_NAME"
+# 新舊檔名都認得；執行檔的名字沒有改。
+MENUBAR_PROCESS="(Starherd|VisionClaude) Server[.]app/Contents/MacOS"
 # 使用者用 --uninstall 移除過小程式的標記。server 啟動時會補裝缺少的小程式（見
 # server/src/update/menubarInstaller.ts），看到這個標記就不裝回來；重新跑 --server（或無參數）
 # 等於使用者又要它了，安裝時刪掉。放在資料目錄而不是程式目錄：uninstall 會刪掉後者。
@@ -233,7 +237,7 @@ install_app() {
 }
 
 # ── 選單列小程式 ─────────────────────────────────────────────────────────────
-# 發佈包裡的 menubar/VisionClaude Server.app 裝到 /Applications,並註冊一個登入自啟的
+# 發佈包裡的 menubar/VisionClaude Server.app 裝成 /Applications/Starherd Server.app,並註冊一個登入自啟的
 # LaunchAgent(只是 `open -a`,不是常駐服務)。在 server 起來之後才做:小程式一啟動就會打
 # /health,先有 server 它第一眼看到的就是正確狀態。
 #
@@ -242,13 +246,13 @@ install_app() {
 install_menubar() {
   # 放在最前面：就算這一版沒有小程式可裝，使用者既然重跑了 server 安裝，之後的版本也該補上。
   rm -f "$MENUBAR_DISABLED_MARKER"
-  local src="$INSTALL_DIR/menubar/$MENUBAR_APP_NAME"
+  local src="$INSTALL_DIR/menubar/$MENUBAR_OLD_NAME"
   # 舊版發佈包沒有這個目錄。這不是錯誤,只是那一版沒有小程式可裝。
   [ -d "$src" ] || { warn "This release doesn't include the menu bar app; skipping it."; return 1; }
 
   # 先把 LaunchAgent 收掉再結束行程,否則 launchd 會在我們換檔案的中途把它帶回來。
   launchctl bootout "$DOMAIN/$MENUBAR_LABEL" 2>/dev/null || true
-  pkill -f "$MENUBAR_APP_NAME/Contents/MacOS" 2>/dev/null || true
+  pkill -f "$MENUBAR_PROCESS" 2>/dev/null || true
   sleep 1
 
   # staging 與目的地同一個檔案系統(理由同 install_app 的那段),而且驗證要在替換之前做:
@@ -267,6 +271,7 @@ install_menubar() {
 
   rm -rf "$MENUBAR_APP_PATH" || { warn "Could not replace ${MENUBAR_APP_PATH}; remove it in Finder and rerun."; return 1; }
   mv "$staging" "$MENUBAR_APP_PATH" || { warn "Failed to install ${MENUBAR_APP_PATH}."; return 1; }
+  rm -rf "$MENUBAR_OLD_PATH" 2>/dev/null || warn "Could not remove ${MENUBAR_OLD_PATH}. Drag it to the Trash in Finder."
   refresh_icon "$MENUBAR_APP_PATH"
 
   local x_menubar_app; x_menubar_app="$(xml_escape "$MENUBAR_APP_PATH")"
@@ -304,15 +309,17 @@ remove_menubar() {
   mkdir -p "$DATA_DIR" && : > "$MENUBAR_DISABLED_MARKER" || true
   launchctl bootout "$DOMAIN/$MENUBAR_LABEL" 2>/dev/null || true
   rm -f "$MENUBAR_PLIST"
-  pkill -f "$MENUBAR_APP_NAME/Contents/MacOS" 2>/dev/null || true
-  if [ -d "$MENUBAR_APP_PATH" ]; then
-    rm -rf "$MENUBAR_APP_PATH" 2>/dev/null || true
-    if [ -e "$MENUBAR_APP_PATH" ]; then
-      warn "Could not remove ${MENUBAR_APP_PATH}. Drag it to the Trash in Finder."
+  pkill -f "$MENUBAR_PROCESS" 2>/dev/null || true
+  local app
+  for app in "$MENUBAR_APP_PATH" "$MENUBAR_OLD_PATH"; do
+    [ -d "$app" ] || continue
+    rm -rf "$app" 2>/dev/null || true
+    if [ -e "$app" ]; then
+      warn "Could not remove ${app}. Drag it to the Trash in Finder."
     else
-      ok "Removed $MENUBAR_APP_PATH"
+      ok "Removed $app"
     fi
-  fi
+  done
 }
 
 uninstall() {
@@ -531,7 +538,7 @@ for _ in $(seq 1 40); do
     # 小程式與 App 都是「沒裝成功也不影響 server」,結尾區塊照印:那裡的「重啟／看 log／移除」
     # 與配對網址對只有 server 的使用者一樣有用,而以 die 收場只會讓人以為整件事都失敗了。
     if install_menubar; then
-      MENUBAR_NOTE="  The menu bar app is running — the Vision Claude icon in the menu bar shows the
+      MENUBAR_NOTE="  The menu bar app is running — the Starherd icon in the menu bar shows the
   server status and can start/stop it, copy the pairing link and install updates."
     else
       MENUBAR_NOTE="  The menu bar app was not installed (see the warning above); the server itself is
