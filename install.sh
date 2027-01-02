@@ -399,6 +399,13 @@ fi
 # 這個腳本是在使用者自己的終端機裡跑的，PATH 就是他平常的 PATH——claude 找得到、
 # 等一下寫進 LaunchAgent 的快照也才是對的（launchd 自己完全不繼承登入 shell 的 PATH）。
 CLAUDE_BIN="$(command -v claude || true)"
+# Claude Code 的安裝程式放在 ~/.local/bin，新電腦的 PATH 通常還沒有它：自己找，免得叫人重裝也沒用。
+CLAUDE_CMD="claude"
+if [ -z "$CLAUDE_BIN" ] && [ -x "$HOME/.local/bin/claude" ]; then
+  CLAUDE_BIN="$HOME/.local/bin/claude"
+  CLAUDE_CMD="~/.local/bin/claude"
+  export PATH="$HOME/.local/bin:$PATH"
+fi
 [ -n "$CLAUDE_BIN" ] || die "claude CLI not found. Install Claude Code first, then rerun this line:
      curl -fsSL https://claude.ai/install.sh | bash"
 ok "claude CLI: $CLAUDE_BIN"
@@ -556,10 +563,21 @@ for _ in $(seq 1 40); do
       APP_NOTE="  The macOS App was not installed (--server). To install it on this Mac:
       curl -fsSL https://raw.githubusercontent.com/$DIST_REPO/main/install.sh | bash -s -- --app"
     fi
+    # 沒登入時 auth status 以非 0 結束；太舊的 CLI 沒有這個指令，那時輸出裡不會有 loggedIn，就不提。
+    SIGN_IN_NOTE=""
+    CLAUDE_AUTH="$("$CLAUDE_BIN" auth status --json </dev/null 2>/dev/null || true)"
+    if printf '%s' "$CLAUDE_AUTH" | grep -Eq '"loggedIn"[[:space:]]*:[[:space:]]*false'; then
+      warn "Claude Code isn't signed in yet, so sessions can't run."
+      SIGN_IN_NOTE="
+  Sign in to Claude first. Run this in Terminal on this Mac:
+
+      ${CLAUDE_CMD} auth login
+"
+    fi
     cat <<DONE_EOF
 
   The server is ready (port ${PORT}, version ${VERSION}).
-
+${SIGN_IN_NOTE}
 ${MENUBAR_NOTE}
 
 ${APP_NOTE}

@@ -581,8 +581,8 @@ Write-Host 'The Starherd icon in the system tray can stop / start the server and
 Write-Host 'Open it any time from the Start menu: Starherd.'
 if ($ClaudeInstalledNow) {
   Write-Host ''
-  Write-Host 'Claude Code was just installed and still needs you to sign in: run `claude` in a new terminal,'
-  Write-Host 'or use the Claude account section in the App settings after pairing.'
+  Write-Host 'Claude Code was just installed and still needs you to sign in: open a new terminal on this PC and run:'
+  Write-Host '   claude auth login'
 }
 
 Restore-QuickEdit
